@@ -42,13 +42,25 @@ jobs:
           echo "Detected Workspace: $WORKSPACE"
           echo "Detected Scheme: $SCHEME"
 
-          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../build CODE_SIGNING_ALLOWED=NO
+          # Ép xcodebuild xuất sản phẩm ra đúng thư mục mong muốn bằng đường dẫn tuyệt đối
+          BUILD_DIR="$PWD/../build"
+          mkdir -p "$BUILD_DIR"
+          
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$BUILD_DIR" CODE_SIGNING_ALLOWED=NO
 
       - name: Package IPA
         run: |
+          # Kiểm tra và tìm file .app một cách linh hoạt
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" 2>/dev/null | head -n 1)
+          
+          if [ -z "$APP_PATH" ]; then
+            echo "❌ Không tìm thấy file .app trong thư mục build. Vui lòng kiểm tra lại log của bước Build iOS App."
+            find build -name "*.app" -type d 2>/dev/null
+            exit 1
+          fi
+          
+          echo "✅ Tìm thấy file app tại: $APP_PATH"
           mkdir -p Payload
-          # Tự động copy file .app có thật trong thư mục build
-          APP_PATH=$(find ../build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           cp -R "$APP_PATH" Payload/
           zip -r MangaPro.ipa Payload/
 
