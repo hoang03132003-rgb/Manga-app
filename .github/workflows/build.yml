@@ -35,12 +35,21 @@ jobs:
       - name: Build iOS App
         run: |
           cd ios
-          xcodebuild -workspace mangaapp.xcworkspace -scheme mangaapp -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../build CODE_SIGNING_ALLOWED=NO
+          # Tự động tìm tên file workspace và scheme thực tế
+          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -n 1 | sed 's|./||')
+          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | grep -A 1 "Schemes:" | tail -n 1 | xargs)
+          
+          echo "Detected Workspace: $WORKSPACE"
+          echo "Detected Scheme: $SCHEME"
+
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../build CODE_SIGNING_ALLOWED=NO
 
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          # Tự động copy file .app có thật trong thư mục build
+          APP_PATH=$(find ../build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          cp -R "$APP_PATH" Payload/
           zip -r MangaPro.ipa Payload/
 
       - name: Upload IPA
