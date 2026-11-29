@@ -23,13 +23,14 @@ jobs:
       - name: Prebuild iOS
         run: npx expo prebuild --platform ios --no-install
 
-      # Dùng Bundler để cài CocoaPods chuẩn theo file Gemfile của Expo
-      - name: Install Ruby Gems & Pods
+      - name: Install Pods
         run: |
+          # Cài bản CocoaPods mới nhất vào thư mục user
+          gem install cocoapods
+          # Ép hệ thống dùng đường dẫn của bản vừa cài
+          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
           cd ios
-          gem install bundler
-          bundle install
-          bundle exec pod install
+          pod install --repo-update
 
       - name: Build iOS App
         run: |
