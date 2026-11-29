@@ -23,15 +23,13 @@ jobs:
       - name: Prebuild iOS
         run: npx expo prebuild --platform ios --no-install
 
-      - name: Update CocoaPods
-        run: |
-          sudo gem install cocoapods
-          pod --version
-
-      - name: Install Pods
+      # Dùng Bundler để cài CocoaPods chuẩn theo file Gemfile của Expo
+      - name: Install Ruby Gems & Pods
         run: |
           cd ios
-          pod install --repo-update
+          gem install bundler
+          bundle install
+          bundle exec pod install
 
       - name: Build iOS App
         run: |
