@@ -26,8 +26,10 @@ jobs:
       - name: Install Pods
         run: |
           cd ios
-          # Xóa dòng gây lỗi khỏi Podfile
+          # 1. Xóa dòng gây lỗi privacy
           sed -i '' '/:privacy_file_aggregation_enabled/d' Podfile
+          # 2. Chèn use_modular_headers! lên đầu file để fix lỗi Swift Pods
+          sed -i '' '1s/^/use_modular_headers!\n/' Podfile
           pod install --repo-update
 
       - name: Build iOS App
