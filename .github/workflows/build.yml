@@ -23,15 +23,20 @@ jobs:
       - name: Prebuild iOS
         run: npx expo prebuild --platform ios --no-install
 
+      - name: Update CocoaPods
+        run: |
+          sudo gem install cocoapods
+          pod --version
+
       - name: Install Pods
         run: |
           cd ios
-          pod install
+          pod install --repo-update
 
       - name: Build iOS App
         run: |
           cd ios
-          xcodebuild -workspace mangaapp.xcworkspace -scheme mangaapp -configuration Release -sdk iphoneos -derivedDataPath ../build CODE_SIGNING_ALLOWED=NO
+          xcodebuild -workspace mangaapp.xcworkspace -scheme mangaapp -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../build CODE_SIGNING_ALLOWED=NO
 
       - name: Package IPA
         run: |
