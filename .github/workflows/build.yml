@@ -25,11 +25,9 @@ jobs:
 
       - name: Install Pods
         run: |
-          # Cài bản CocoaPods mới nhất vào thư mục user
-          gem install cocoapods
-          # Ép hệ thống dùng đường dẫn của bản vừa cài
-          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
           cd ios
+          # Xóa dòng gây lỗi khỏi Podfile
+          sed -i '' '/:privacy_file_aggregation_enabled/d' Podfile
           pod install --repo-update
 
       - name: Build iOS App
