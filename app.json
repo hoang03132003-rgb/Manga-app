@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "MangaPro",
+    "slug": "mangapro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nyx.mangapro"
+    }
+  }
+}
